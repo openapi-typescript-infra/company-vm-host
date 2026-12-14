@@ -115,6 +115,22 @@ stays on the host. The VM is destroyed afterward. Run the CLI under a scheduled,
 ondemand, or always-on supervisor as desired. Its token is scoped to the company.
 A public/untrusted repository must not be allowed to request a company profile.
 
+For demand-based GitHub scheduling, supervise one dispatcher per company:
+
+```sh
+node src/ci-dispatcher.mjs /absolute/host.local.json \
+  --company corporation-b --repo corporation-b/mobile-app
+```
+
+The dispatcher reads only that company's host token and runner credential, and
+polls the specified repository. The repository owner must match the organization
+in the company's GitHub runner recipe. Each supervisor needs a distinct launchd
+label and log paths. `--check` verifies repository Actions read access without
+acquiring a worker. Omitting the options preserves the legacy ParkTab target.
+All dispatchers use the broker's shared capacity and per-company quotas. They
+must use company-specific images, SSH keys, and GitHub runner groups; adding a
+dispatcher does not grant its organization access to another company's workers.
+
 **Migration:** drain/disable legacy `macvm` slot daemons before enabling this
 service on the same box. Replace their cycles with this CLI, preserving the
 labels/group/image in the host profile. Legacy `run-slot.sh` and image baking
